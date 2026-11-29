@@ -241,7 +241,7 @@
     /* Toast */
     #toastBox {
       position: fixed;
-      top: max(1rem, env(safe-area-inset-top));
+      top: calc(env(safe-area-inset-top, 0px) + 0.75rem);
       left: 50%;
       transform: translateX(-50%) translateY(-120%);
       z-index: 120;
@@ -264,7 +264,7 @@
   </div>
 
   <!-- STICKY HEADER -->
-  <header class="sticky top-0 z-40 backdrop-blur-md" style="background: color-mix(in srgb, var(--bg-page) 86%, transparent); border-bottom: 1px solid var(--border);">
+  <header class="sticky top-0 z-40 backdrop-blur-md" style="padding-top: env(safe-area-inset-top, 0px); background: color-mix(in srgb, var(--bg-page) 86%, transparent); border-bottom: 1px solid var(--border);">
     <div class="layout-container px-3.5 py-2.5 flex items-center justify-between gap-2">
       <!-- Left: Model Photo (Tap for Fullscreen) + Brand -->
       <div class="flex items-center gap-2.5 min-w-0">
@@ -2422,6 +2422,7 @@
 
       box.innerHTML = sorted.map(ev => {
         const cd = getCountdownBadge(ev.date, ev.delivered);
+        const evDescText = ev.desc || ev.note || ev.description || "-";
         const canClickRow = canEditOps() ? `onclick="openEventEditorModal('${ev.id}')"` : "";
         const tickBtn = isOwner()
           ? `<button type="button" onclick="event.stopPropagation(); toggleEventDelivered('${ev.id}')" title="${ev.delivered ? "Undo Delivery" : "Mark Part Delivered"}" class="w-8 h-8 rounded-xl flex items-center justify-center text-xs font-black shrink-0 transition active:scale-90" style="background:${ev.delivered ? "var(--green-fg)" : "var(--bg-surface)"}; color:${ev.delivered ? "#fff" : "var(--text-muted)"}; border: 1px solid ${ev.delivered ? "var(--green-fg)" : "var(--border)"};">✓</button>`
@@ -2435,7 +2436,7 @@
             </div>
             <div class="flex-1 min-w-0">
               <div class="text-xs font-extrabold truncate ${ev.delivered ? "line-through" : ""}">${esc(ev.title)}</div>
-              <div class="text-[10.5px] font-semibold truncate mt-0.5" style="color: var(--text-muted);">${esc(ev.desc || "-")}</div>
+              <div class="text-[10.5px] font-semibold truncate mt-0.5" style="color: var(--text-muted);">${esc(evDescText)}</div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               <span class="font-mono-num text-[10.5px] font-extrabold px-2 py-1 rounded-lg" style="background: var(--green-bg); color: var(--green-fg);">Req: ${ev.reqQty}</span>
@@ -2530,7 +2531,7 @@
       document.getElementById("evTitleInput").value = ev ? ev.title : "PP EVENT";
       document.getElementById("evDateInput").value = ev ? ev.date : (defaultDate || toYMD(new Date()));
       document.getElementById("evReqInput").value = ev ? ev.reqQty : 20;
-      document.getElementById("evDescInput").value = ev ? (ev.desc || "") : "";
+      document.getElementById("evDescInput").value = ev ? (ev.desc || ev.note || ev.description || "") : "";
       document.getElementById("btnDeleteEvent").classList.toggle("hidden", !ev);
       openModal("eventEditorModal");
     }
@@ -2649,7 +2650,7 @@
           <div class="elevated-box rounded-xl px-3 py-2 flex items-center justify-between gap-2">
             <div class="min-w-0">
               <div class="text-xs font-extrabold truncate">${esc(ev.title)}</div>
-              <div class="text-[10.5px] truncate" style="color: var(--text-muted);">${esc(ev.desc || "-")}</div>
+              <div class="text-[10.5px] truncate" style="color: var(--text-muted);">${esc(ev.desc || ev.note || ev.description || "-")}</div>
             </div>
             <span class="font-mono-num text-[10.5px] font-extrabold px-2 py-0.5 rounded-md shrink-0" style="background: var(--green-bg); color: var(--green-fg);">Req: ${ev.reqQty}</span>
           </div>
@@ -3540,7 +3541,7 @@
             <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleExportEvent('${ev.id}')" class="w-4 h-4 accent-blue-600 shrink-0" />
             <div class="flex-1 min-w-0">
               <div class="text-xs font-extrabold truncate"><span class="font-mono-num" style="color: var(--accent);">${esc(fmtDM(ev.date))}</span> ${esc(ev.title)} ${ev.delivered ? "(Delivered)" : ""}</div>
-              <div class="text-[10.5px] truncate" style="color: var(--text-muted);">${esc(ev.desc || "-")}</div>
+              <div class="text-[10.5px] truncate" style="color: var(--text-muted);">${esc(ev.desc || ev.note || ev.description || "-")}</div>
             </div>
             <span class="font-mono-num text-[10.5px] font-extrabold px-2 py-0.5 rounded-lg shrink-0" style="background: var(--green-bg); color: var(--green-fg);">${ev.reqQty} pcs</span>
           </label>
